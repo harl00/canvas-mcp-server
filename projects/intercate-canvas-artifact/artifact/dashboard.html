@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Canvas Study Cockpit</title>
+<style>
+  :root {
+    --bg: #0f1419;
+    --panel: #1a2129;
+    --panel-2: #222c37;
+    --text: #e6edf3;
+    --muted: #8b98a5;
+    --green: #2ea043;
+    --amber: #d29922;
+    --red: #f85149;
+    --accent: #58a6ff;
+    --border: #30363d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 24px;
+  }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+  h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 28px 0 12px; }
+
+  .summary { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+  .stat {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 18px; min-width: 120px;
+  }
+  .stat .n { font-size: 24px; font-weight: 700; }
+  .stat .l { font-size: 12px; color: var(--muted); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-left-width: 4px;
+    border-radius: 10px; padding: 14px;
+  }
+  .card .code { font-size: 12px; color: var(--muted); }
+  .card .name { font-weight: 600; margin: 2px 0 8px; }
+  .card .term { font-size: 12px; color: var(--muted); }
+  .card .grade { font-size: 22px; font-weight: 700; margin-top: 6px; }
+  .card .score { font-size: 12px; color: var(--muted); }
+  .g-green { border-left-color: var(--green); }
+  .g-amber { border-left-color: var(--amber); }
+  .g-red   { border-left-color: var(--red); }
+  .g-none  { border-left-color: var(--border); }
+
+  .item {
+    display: flex; align-items: center; gap: 14px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 14px; margin-bottom: 8px;
+  }
+  .item .due-pill {
+    flex-shrink: 0; width: 56px; text-align: center; border-radius: 8px;
+    padding: 6px 0; font-weight: 700; font-size: 16px; background: var(--panel-2);
+  }
+  .item .due-pill small { display: block; font-size: 10px; font-weight: 500; color: var(--muted); }
+  .urgent .due-pill { background: rgba(248,81,73,.15); color: var(--red); }
+  .item .body { flex: 1; min-width: 0; }
+  .item .body .a-name { font-weight: 600; }
+  .item .body .a-meta { font-size: 12px; color: var(--muted); }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 20px; border: 1px solid var(--border); }
+  .badge.done { color: var(--green); border-color: var(--green); }
+  .badge.todo { color: var(--amber); border-color: var(--amber); }
+  a { color: var(--accent); text-decoration: none; }
+  .err { color: var(--red); background: rgba(248,81,73,.1); border: 1px solid var(--red); padding: 12px; border-radius: 8px; }
+</style>
+</head>
+<body>
+  <h1>📚 Study Cockpit</h1>
+  <div class="sub" id="subtitle">Live view of your Canvas subjects and upcoming work</div>
+
+  <div class="summary" id="summary"></div>
+
+  <h2>Subjects</h2>
+  <div class="grid" id="subjects"></div>
+
+  <h2>Upcoming work</h2>
+  <div id="upcoming"></div>
+
+<script>
+// ---------------------------------------------------------------------------
+// In Claude Desktop this data comes from the MCP tools:
+//   SUBJECTS  ← list_my_subjects
+//   UPCOMING  ← get_all_upcoming_work
+// Here we inline the sample-data/*.json shapes so the mockup renders offline.
+// Replace these two constants with the live tool output (identical shape).
+// ---------------------------------------------------------------------------
+const SUBJECTS = {
+  count: 4,
+  subjects: [
+    { id:12345, name:"Introduction to Data Science", course_code:"DATA1001", term:"2026 Semester 1", enrollment_state:"active", current_grade:"HD", current_score:87.5, start_date:"2026-02-23T00:00:00Z", end_date:"2026-06-26T00:00:00Z" },
+    { id:12346, name:"Foundations of Statistics", course_code:"STAT2011", term:"2026 Semester 1", enrollment_state:"active", current_grade:"CR", current_score:66.0, start_date:"2026-02-23T00:00:00Z", end_date:"2026-06-26T00:00:00Z" },
+    { id:12347, name:"Algorithms and Complexity", course_code:"COMP3027", term:"2026 Semester 1", enrollment_state:"active", current_grade:"PS", current_score:52.3, start_date:"2026-02-23T00:00:00Z", end_date:"2026-06-26T00:00:00Z" },
+    { id:12348, name:"Academic Writing", course_code:"WRIT1000", term:"2026 Semester 1", enrollment_state:"active", current_grade:null, current_score:null, start_date:"2026-02-23T00:00:00Z", end_date:"2026-06-26T00:00:00Z" }
+  ]
+};
+const UPCOMING = {
+  looking_ahead_days: 21, total_count: 5, courses_checked: 4,
+  assignments: [
+    { course_name:"Algorithms and Complexity", assignment:{ id:90001, name:"Assignment 2: Dynamic Programming", due_at:"2026-06-03T13:00:00Z", points_possible:100, has_submitted:false, days_until_due:2, html_url:"#" } },
+    { course_name:"Introduction to Data Science", assignment:{ id:90002, name:"Lab Quiz 5", due_at:"2026-06-05T09:00:00Z", points_possible:20, has_submitted:false, days_until_due:4, html_url:"#" } },
+    { course_name:"Academic Writing", assignment:{ id:90003, name:"Essay Draft", due_at:"2026-06-09T13:00:00Z", points_possible:30, has_submitted:true, days_until_due:8, html_url:"#" } },
+    { course_name:"Foundations of Statistics", assignment:{ id:90004, name:"Problem Set 8", due_at:"2026-06-12T13:00:00Z", points_possible:40, has_submitted:false, days_until_due:11, html_url:"#" } },
+    { course_name:"Introduction to Data Science", assignment:{ id:90005, name:"Major Project: Predictive Model", due_at:"2026-06-20T13:00:00Z", points_possible:200, has_submitted:false, days_until_due:19, html_url:"#" } }
+  ]
+};
+
+function gradeClass(score) {
+  if (score == null) return "g-none";
+  if (score >= 75) return "g-green";
+  if (score >= 50) return "g-amber";
+  return "g-red";
+}
+
+function fmtDate(iso) {
+  const d = new Date(iso);
+  return d.toLocaleDateString(undefined, { day: "numeric", month: "short" });
+}
+
+function render() {
+  try {
+    // Summary
+    const dueThisWeek = UPCOMING.assignments.filter(a => a.assignment.days_until_due <= 7).length;
+    document.getElementById("summary").innerHTML = [
+      ["Subjects", SUBJECTS.count],
+      ["Upcoming items", UPCOMING.total_count],
+      ["Due this week", dueThisWeek]
+    ].map(([l, n]) => `<div class="stat"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+
+    // Subjects
+    document.getElementById("subjects").innerHTML = SUBJECTS.subjects.map(s => `
+      <div class="card ${gradeClass(s.current_score)}">
+        <div class="code">${s.course_code}</div>
+        <div class="name">${s.name}</div>
+        <div class="term">${s.term ?? ""}</div>
+        <div class="grade">${s.current_grade ?? "—"}</div>
+        <div class="score">${s.current_score != null ? s.current_score + "%" : "no grade yet"}</div>
+      </div>`).join("");
+
+    // Upcoming (sorted by due date)
+    const items = [...UPCOMING.assignments].sort(
+      (a, b) => new Date(a.assignment.due_at) - new Date(b.assignment.due_at)
+    );
+    document.getElementById("upcoming").innerHTML = items.map(({ course_name, assignment: a }) => {
+      const urgent = a.days_until_due <= 3 && !a.has_submitted;
+      const d = new Date(a.due_at);
+      return `
+      <div class="item ${urgent ? "urgent" : ""}">
+        <div class="due-pill">${d.getDate()}<small>${d.toLocaleDateString(undefined,{month:"short"})}</small></div>
+        <div class="body">
+          <div class="a-name"><a href="${a.html_url}" target="_blank" rel="noopener">${a.name}</a></div>
+          <div class="a-meta">${course_name} · ${a.points_possible} pts · due ${fmtDate(a.due_at)} · ${a.days_until_due}d left</div>
+        </div>
+        <span class="badge ${a.has_submitted ? "done" : "todo"}">${a.has_submitted ? "submitted" : "to do"}</span>
+      </div>`;
+    }).join("");
+  } catch (e) {
+    document.body.insertAdjacentHTML("beforeend",
+      `<div class="err">Failed to render dashboard: ${e.message}</div>`);
+  }
+}
+render();
+</script>
+</body>
+</html>

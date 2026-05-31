@@ -1,0 +1,77 @@
+{
+  "looking_ahead_days": 21,
+  "total_count": 5,
+  "courses_checked": 4,
+  "assignments": [
+    {
+      "course_id": 12347,
+      "course_name": "Algorithms and Complexity",
+      "assignment": {
+        "id": 90001,
+        "name": "Assignment 2: Dynamic Programming",
+        "due_at": "2026-06-03T13:00:00Z",
+        "points_possible": 100,
+        "submission_types": ["online_upload"],
+        "has_submitted": false,
+        "days_until_due": 2,
+        "html_url": "https://canvas.sydney.edu.au/courses/12347/assignments/90001"
+      }
+    },
+    {
+      "course_id": 12345,
+      "course_name": "Introduction to Data Science",
+      "assignment": {
+        "id": 90002,
+        "name": "Lab Quiz 5",
+        "due_at": "2026-06-05T09:00:00Z",
+        "points_possible": 20,
+        "submission_types": ["online_quiz"],
+        "has_submitted": false,
+        "days_until_due": 4,
+        "html_url": "https://canvas.sydney.edu.au/courses/12345/assignments/90002"
+      }
+    },
+    {
+      "course_id": 12348,
+      "course_name": "Academic Writing",
+      "assignment": {
+        "id": 90003,
+        "name": "Essay Draft",
+        "due_at": "2026-06-09T13:00:00Z",
+        "points_possible": 30,
+        "submission_types": ["online_text_entry", "online_upload"],
+        "has_submitted": true,
+        "days_until_due": 8,
+        "html_url": "https://canvas.sydney.edu.au/courses/12348/assignments/90003"
+      }
+    },
+    {
+      "course_id": 12346,
+      "course_name": "Foundations of Statistics",
+      "assignment": {
+        "id": 90004,
+        "name": "Problem Set 8",
+        "due_at": "2026-06-12T13:00:00Z",
+        "points_possible": 40,
+        "submission_types": ["online_upload"],
+        "has_submitted": false,
+        "days_until_due": 11,
+        "html_url": "https://canvas.sydney.edu.au/courses/12346/assignments/90004"
+      }
+    },
+    {
+      "course_id": 12345,
+      "course_name": "Introduction to Data Science",
+      "assignment": {
+        "id": 90005,
+        "name": "Major Project: Predictive Model",
+        "due_at": "2026-06-20T13:00:00Z",
+        "points_possible": 200,
+        "submission_types": ["online_upload"],
+        "has_submitted": false,
+        "days_until_due": 19,
+        "html_url": "https://canvas.sydney.edu.au/courses/12345/assignments/90005"
+      }
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "count": 4,
+  "subjects": [
+    {
+      "id": 12345,
+      "name": "Introduction to Data Science",
+      "course_code": "DATA1001",
+      "term": "2026 Semester 1",
+      "enrollment_state": "active",
+      "current_grade": "HD",
+      "current_score": 87.5,
+      "start_date": "2026-02-23T00:00:00Z",
+      "end_date": "2026-06-26T00:00:00Z"
+    },
+    {
+      "id": 12346,
+      "name": "Foundations of Statistics",
+      "course_code": "STAT2011",
+      "term": "2026 Semester 1",
+      "enrollment_state": "active",
+      "current_grade": "CR",
+      "current_score": 66.0,
+      "start_date": "2026-02-23T00:00:00Z",
+      "end_date": "2026-06-26T00:00:00Z"
+    },
+    {
+      "id": 12347,
+      "name": "Algorithms and Complexity",
+      "course_code": "COMP3027",
+      "term": "2026 Semester 1",
+      "enrollment_state": "active",
+      "current_grade": "PS",
+      "current_score": 52.3,
+      "start_date": "2026-02-23T00:00:00Z",
+      "end_date": "2026-06-26T00:00:00Z"
+    },
+    {
+      "id": 12348,
+      "name": "Academic Writing",
+      "course_code": "WRIT1000",
+      "term": "2026 Semester 1",
+      "enrollment_state": "active",
+      "current_grade": null,
+      "current_score": null,
+      "start_date": "2026-02-23T00:00:00Z",
+      "end_date": "2026-06-26T00:00:00Z"
+    }
+  ]
+}
